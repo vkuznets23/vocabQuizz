@@ -15,8 +15,9 @@ class QuizScheduler(
     fun sendQuiz() {
         settingsService.findEnabled()
             .filter {settingsService.isEligibleNow(it)}
-            .forEach {settings -> 
-                val chatId = settings.user.telegramUserId.toString()
+            .forEach { settings ->
+                val telegramUserId = settings.user.telegramUserId ?: return@forEach
+                val chatId = telegramUserId.toString()
                 if (quizHandler.startLesson(chatId)) {
                     settingsService.markQuizSent(settings)
                 }
