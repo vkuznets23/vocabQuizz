@@ -87,7 +87,7 @@ docker compose up -d postgres
 
 export TELEGRAM_BOT_TOKEN="your-token-from-botfather"
 export TELEGRAM_BOT_USERNAME="your_bot_username"   # optional
-export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/vocab_quiz
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/vocab_quiz
 ./gradlew bootRun
 ```
 
@@ -115,7 +115,7 @@ Optional overrides for local runs (see below):
 
 | Variable                     | Example                                       |
 | ---------------------------- | --------------------------------------------- |
-| `SPRING_DATASOURCE_URL`      | `jdbc:postgresql://localhost:5432/vocab_quiz` |
+| `SPRING_DATASOURCE_URL`      | `jdbc:postgresql://localhost:5433/vocab_quiz` (Docker maps host **5433** → container 5432) |
 | `SPRING_DATASOURCE_USERNAME` | `postgres`                                    |
 | `SPRING_DATASOURCE_PASSWORD` | `postgres`                                    |
 
@@ -133,7 +133,7 @@ Auto-quiz schedule: `quiz.cron` in `src/main/resources/application.yaml` (defaul
 
 ## Run locally (recommended for development)
 
-Same as [Quick start](#quick-start-run-the-bot--first-chat) **B** — Postgres in Docker, app on the host with `SPRING_DATASOURCE_URL` pointing at `localhost:5432`.
+Same as [Quick start](#quick-start-run-the-bot--first-chat) **B** — Postgres in Docker, app on the host with `SPRING_DATASOURCE_URL` pointing at `localhost:5433`.
 
 ## Run with Docker Compose (app + database)
 

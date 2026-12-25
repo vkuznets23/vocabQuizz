@@ -1,10 +1,16 @@
 spring:
   application:
     name: vocab-quizz
+
   datasource:
-    url: jdbc:postgresql://postgres:5432/vocab_quiz
-    username: postgres
-    password: postgres
+    # Default: app inside Docker Compose → host "postgres".
+    # Local bootRun: set SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/vocab_quiz
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/vocab_quiz}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+
+server:
+  port: ${SERVER_PORT:8080}
 
 telegram:
   bot:
@@ -13,4 +19,15 @@ telegram:
 
 quiz:
   cron: "0 0 * * * *"
-  # cron: "0 */10 * * * *"
+
+# Read in SecurityConfig when you add CORS (stage 0/1).
+app:
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+
+  # Stage 1 (JWT) — secret only via env, never commit a real value.
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-use-long-random-string}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
