@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import com.vocabquizzz.vocab_quizz.web.dto.LinkCodeResponse
+import com.vocabquizzz.vocab_quizz.service.TelegramLinkCodeService
 
 @RestController
 @RequestMapping("/api/auth")
@@ -22,6 +24,7 @@ class AuthController(
     private val authService: AuthService,
     private val jwtService: JwtService,
     private val userRepository: UserRepository,
+    private val telegramLinkCodeService: TelegramLinkCodeService,
 ) {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -50,5 +53,18 @@ class AuthController(
             email = user.email,
             telegramLinked = user.telegramUserId != null,
         )
+    }
+
+    @PostMapping("/link-telegram")
+    fun linkTelegram(@AuthenticationPrincipal userId: Long): LinkCodeResponse {
+        val user = userRepository.findById(userId).orElseThrow { IllegalArgumentException("User not found") }
+
+        require(user.email != null) { "Web account with email required." }
+        require(user.telegramUserId == null) { "Telegram already linked." }
+
+        val ttlSeconds = telegramLinkCodeService.linkCodeTtlSeconds()
+        val linkCode = telegramLinkCodeService.createCode(user.id)
+        
+        return LinkCodeResponse(linkCode, ttlSeconds)
     }
 }
